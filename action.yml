@@ -1,0 +1,37 @@
+name: SharpCell workbook tests
+description: Recalculate changed Excel models, run sidecar scenarios and report differences
+inputs:
+  directory:
+    description: Repository-relative directory containing workbook and .cases.json pairs
+    required: false
+    default: models
+  base:
+    description: Full base SHA available in the checkout, or all to test every tracked model
+    required: false
+    default: all
+outputs:
+  reports:
+    description: Directory of JSON and JUnit results on this runner
+    value: ${{ steps.check.outputs.reports }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - name: Build SharpCell
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        dotnet build tools/SharpCell.Cli -c Release -f net10.0 -m:1
+    - name: Run workbook checks
+      id: check
+      shell: bash
+      env:
+        BASE_SHA: ${{ inputs.base }}
+        MODEL_DIRECTORY: ${{ inputs.directory }}
+      run: |
+        reports="$(mktemp -d "$RUNNER_TEMP/sharpcell.XXXXXXXX")/reports"
+        echo "reports=$reports" >> "$GITHUB_OUTPUT"
+        python3 "$GITHUB_ACTION_PATH/tools/workbook-action/check.py" "$BASE_SHA" "$MODEL_DIRECTORY" "$reports" \
+          dotnet "$GITHUB_ACTION_PATH/tools/SharpCell.Cli/bin/Release/net10.0/SharpCell.Cli.dll"

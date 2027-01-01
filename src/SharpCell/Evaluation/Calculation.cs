@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using SharpCell.Parsing;
@@ -454,6 +455,22 @@ internal sealed partial class Calculation(Workbook workbook)
         }
     }
 
+    internal Dictionary<CellKey, (TimeSpan Elapsed, int Attempts)>? Timings { get; set; }
+
+    private CellValue EvaluateCell(CellKey key, FormulaNode formula, EvaluationContext context)
+    {
+        EvaluationCount++;
+        if (Timings is not { } timings)
+            return EvaluateGuarded(formula, context);
+
+        var start = Stopwatch.GetTimestamp();
+        var value = EvaluateGuarded(formula, context);
+        var elapsed = Stopwatch.GetElapsedTime(start);
+        timings.TryGetValue(key, out var previous);
+        timings[key] = (previous.Elapsed + elapsed, previous.Attempts + 1);
+        return value;
+    }
+
     private void Compute(CellKey root, CancellationToken cancellationToken)
     {
         var stack = new List<(CellKey Key, CellKey? Requester)> { (root, null) };
@@ -492,8 +509,7 @@ internal sealed partial class Calculation(Workbook workbook)
                     Legacy = data.IsLegacy,
                     LegacyFormula = data.IsLegacy,
                 };
-                EvaluationCount++;
-                var value = EvaluateGuarded(data.Formula, context);
+                var value = EvaluateCell(key, data.Formula, context);
                 data.LastAttempt = context.Dependencies;
                 data.LastAttemptVolatile = context.UsedVolatile;
 
@@ -731,7 +747,7 @@ internal sealed partial class Calculation(Workbook workbook)
 
     // The last line of defence: whatever goes wrong inside one formula (a bug, an allocation that
     // fails) turns into #VALUE! for that cell, so one cell cannot stop the workbook from calculating.
-    private static CellValue EvaluateGuarded(FormulaNode formula, EvaluationContext context)
+    internal static CellValue EvaluateGuarded(FormulaNode formula, EvaluationContext context)
     {
         try
         {

@@ -22,7 +22,14 @@ maintainer.
 | 0.12 | Renaming, removing, moving and hiding sheets; Excel's filter; sorting ranges; ranges as `DataTable`s, objects and CSV; benchmarks, and `SUMIFS`-style functions several times faster |
 | 0.13 | How sheets look: outlines, rich text, styles and number formats of whole rows and columns, named cell styles, pattern and gradient fills, turned and shrunk text, theme colours kept as such; paper size, scaling, fitting to pages, headers and footers |
 
-## Next: 0.14, fitting columns to their contents
+## Next: 0.14, model testing and diagnostics
+
+- Test scenarios and compare workbook revisions with SharpCell.Testing.
+- Trace expressions, profile recalculation and apply resource limits when loading XLSX.
+- Generate typed C# accessors with SharpCell.Models.
+- Try the preview CLI and MCP server for post-edit verification.
+
+## Planned: fitting columns to their contents
 
 - Column widths fitted to what their cells show, as double-clicking a column's edge in Excel does,
   without installed fonts or native libraries: width tables of the free fonts made to measure as

@@ -1,0 +1,6 @@
+[
+  { "name": "Standard engineering", "expect": { "Quote!D5": 16000 } },
+  { "name": "Short engagement", "set": { "Quote!B5": 40, "Quote!C5": 100 }, "expect": { "Quote!D5": 4000 } },
+  { "name": "Specialist rate", "set": { "Quote!B5": 22, "Quote!C5": 120 }, "expect": { "Quote!D5": 2640 } },
+  { "name": "Complete project with tax", "expect": { "Quote!D8": 22640, "Quote!D9": 4301.60, "Quote!D10": 26941.60 }, "tolerance": 0.000001 }
+]

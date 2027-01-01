@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable Condition="'$(PackSharpCellTool)' != 'true'">false</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sharpcell</ToolCommandName>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Run regression cases and trace Excel workbook calculations locally.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="SharpCell.Tests" />
+    <InternalsVisibleTo Include="SharpCell.Mcp" />
+    <Compile Include="../SharpCell.ModelGen/GenerateFile.cs" Link="GenerateFile.cs" />
+    <ProjectReference Include="../../src/SharpCell.Models/SharpCell.Models.csproj" />
+    <ProjectReference Include="../../src/SharpCell.Testing/SharpCell.Testing.csproj" />
+    <ProjectReference Include="../../src/SharpCell.Xlsx/SharpCell.Xlsx.csproj" />
+  </ItemGroup>
+</Project>

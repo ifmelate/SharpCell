@@ -1490,7 +1490,14 @@ maintainer.
 | 0.12 | Renaming, removing, moving and hiding sheets; Excel's filter; sorting ranges; ranges as `DataTable`s, objects and CSV; benchmarks, and `SUMIFS`-style functions several times faster |
 | 0.13 | How sheets look: outlines, rich text, styles and number formats of whole rows and columns, named cell styles, pattern and gradient fills, turned and shrunk text, theme colours kept as such; paper size, scaling, fitting to pages, headers and footers |
 
-## Next: 0.14, fitting columns to their contents
+## Next: 0.14, model testing and diagnostics
+
+- Test scenarios and compare workbook revisions with SharpCell.Testing.
+- Trace expressions, profile recalculation and apply resource limits when loading XLSX.
+- Generate typed C# accessors with SharpCell.Models.
+- Try the preview CLI and MCP server for post-edit verification.
+
+## Planned: fitting columns to their contents
 
 - Column widths fitted to what their cells show, as double-clicking a column's edge in Excel does,
   without installed fonts or native libraries: width tables of the free fonts made to measure as
@@ -1968,6 +1975,19 @@ public override string ToString()
 ```
 
 The address with the sheet name, such as `Sheet1!B2`.
+
+<a id="trace"></a>
+### Trace()
+
+```csharp
+public IReadOnlyList<ExpressionTraceStep> Trace()
+```
+
+Evaluates this formula once against current cached inputs and lists expressions in completion order, skipping branches that did not run. Returns an empty list for cells without formulas. Volatile and custom functions run again and can give different results. The last step shows the formula result before spill placement or cycle handling. Stored results are unchanged. At most 256 steps are returned, keeping the final result. Each field is limited to 512 characters and an ellipsis marks omissions.
+
+**Exceptions**
+
+- `InvalidOperationException`: The formula or a required input is out of date. Call [Workbook.Recalculate](SharpCell.Workbook.md#recalculate-cancellationtoken) first.
 
 ---
 
@@ -4835,6 +4855,40 @@ Parses an error literal, ignoring case. The whole span must be the literal.
 
 ---
 
+<!-- page: api/SharpCell.ExpressionTraceStep.md -->
+
+# ExpressionTraceStep
+
+```csharp
+public sealed class ExpressionTraceStep
+```
+
+Namespace `SharpCell` · package `SharpCell`
+
+One expression and its result during a call to [Cell.Trace](SharpCell.Cell.md#trace).
+
+## Properties
+
+<a id="expression"></a>
+### Expression
+
+```csharp
+public string Expression { get; }
+```
+
+Canonical A1 expression without a leading equals sign, or … for omitted steps.
+
+<a id="value"></a>
+### Value
+
+```csharp
+public string Value { get; }
+```
+
+Invariant scalar text, a single reference's cached value, or a range or array summary.
+
+---
+
 <!-- page: api/SharpCell.FilterCondition.md -->
 
 # FilterCondition
@@ -5059,6 +5113,49 @@ public int Position { get; }
 ```
 
 Zero-based index in the formula text where the problem was found.
+
+---
+
+<!-- page: api/SharpCell.FormulaTiming.md -->
+
+# FormulaTiming
+
+```csharp
+public sealed class FormulaTiming
+```
+
+Namespace `SharpCell` · package `SharpCell`
+
+Time spent evaluating one formula during [Workbook.Profile](SharpCell.Workbook.md#profile-cancellationtoken).
+
+## Properties
+
+<a id="attempts"></a>
+### Attempts
+
+```csharp
+public int Attempts { get; }
+```
+
+Evaluation count including retries for pending inputs and circular iterations.
+
+<a id="cell"></a>
+### Cell
+
+```csharp
+public Cell Cell { get; }
+```
+
+The formula cell in the original workbook.
+
+<a id="elapsed"></a>
+### Elapsed
+
+```csharp
+public TimeSpan Elapsed { get; }
+```
+
+Elapsed evaluation time across all attempts, excluding calculation of pending inputs and storing results.
 
 ---
 
@@ -7105,6 +7202,19 @@ Moves a sheet to another place in the order, as dragging its tab in Excel does. 
 - `ArgumentException`: The sheet is not in this workbook.
 - `ArgumentOutOfRangeException`: The index is not a place in [Workbook.Sheets](SharpCell.Workbook.md#sheets).
 
+<a id="profile-cancellationtoken"></a>
+### Profile(CancellationToken)
+
+```csharp
+public IReadOnlyList<FormulaTiming> Profile(CancellationToken cancellationToken = default)
+```
+
+Recalculates all formulas on a copy and returns their timings, slowest first. Cached results, diagnostics and pending changes in this workbook stay untouched. Volatile and custom functions run again. External effects of custom functions are not isolated. Timings include runtime overhead such as first-use compilation and can vary between runs.
+
+**Exceptions**
+
+- `OperationCanceledException`: The token was cancelled.
+
 <a id="protect-string-bool-bool"></a>
 ### Protect(string, bool, bool)
 
@@ -8538,6 +8648,430 @@ Removes the sheet's protection and its password, as Excel's Unprotect Sheet does
 
 ---
 
+<!-- page: api/SharpCell.Models.ModelGenerator.md -->
+
+# ModelGenerator
+
+```csharp
+public static class ModelGenerator
+```
+
+Namespace `SharpCell.Models` · package `SharpCell.Models`
+
+Generates a typed C# calculation API from an explicit workbook mapping.
+
+## Methods
+
+<a id="generate-workbook-string"></a>
+### Generate(Workbook, string)
+
+```csharp
+public static string Generate(Workbook template, string json)
+```
+
+Validate the mapping against a calculated copy of the workbook and return C# source. The JSON object specifies namespace, class, inputs and outputs. Each named member has a cell (Sheet!A1) and a type (number, text or boolean). Inputs must be writable scalar cells. Outputs must match the declared type. The original workbook is unchanged.
+
+**Exceptions**
+
+- `JsonException`: The mapping is not valid JSON.
+- `FormatException`: The mapping is invalid or does not match the workbook.
+
+---
+
+<!-- page: api/SharpCell.Testing.CellChange.md -->
+
+# CellChange
+
+```csharp
+public sealed class CellChange
+```
+
+Namespace `SharpCell.Testing` · package `SharpCell.Testing`
+
+A snapshot of one difference between two calculated workbooks.
+
+## Properties
+
+<a id="address"></a>
+### Address
+
+```csharp
+public string Address { get; }
+```
+
+The A1 address on the sheet.
+
+<a id="after"></a>
+### After
+
+```csharp
+public CellValue After { get; }
+```
+
+The new typed value, empty for an absent cell.
+
+<a id="afterformula"></a>
+### AfterFormula
+
+```csharp
+public string? AfterFormula { get; }
+```
+
+The new formula including the leading equals sign, if any.
+
+<a id="before"></a>
+### Before
+
+```csharp
+public CellValue Before { get; }
+```
+
+The original typed value, empty for an absent cell.
+
+<a id="beforeformula"></a>
+### BeforeFormula
+
+```csharp
+public string? BeforeFormula { get; }
+```
+
+The original formula including the leading equals sign, if any.
+
+<a id="kind"></a>
+### Kind
+
+```csharp
+public CellChangeKind Kind { get; }
+```
+
+Whether the change was an input edit, a formula edit or a calculated result.
+
+<a id="sheet"></a>
+### Sheet
+
+```csharp
+public string Sheet { get; }
+```
+
+The literal sheet name.
+
+<a id="sources"></a>
+### Sources
+
+```csharp
+public IReadOnlyList<string> Sources { get; }
+```
+
+For a result, possible upstream edits (Sheet!A1) connected by changed results in either calculation. These are dependencies, not proof of causation. Empty for direct edits or when no such path was found.
+
+<a id="valuechanged"></a>
+### ValueChanged
+
+```csharp
+public bool ValueChanged { get; }
+```
+
+Whether the value or its type changed.
+
+---
+
+<!-- page: api/SharpCell.Testing.CellChangeKind.md -->
+
+# CellChangeKind
+
+```csharp
+public enum CellChangeKind
+```
+
+Namespace `SharpCell.Testing` · package `SharpCell.Testing`
+
+What changed at a cell position.
+
+## Values
+
+| Name | Value | Description |
+|---|---|---|
+| <a id="input"></a>`Input` | 0 | A literal value was added, removed or replaced. |
+| <a id="formula"></a>`Formula` | 1 | Formula text was added, removed or edited, even if its value stayed the same. |
+| <a id="result"></a>`Result` | 2 | A calculated value changed without an edit at this position, including spill results. |
+
+---
+
+<!-- page: api/SharpCell.Testing.Mismatch.md -->
+
+# Mismatch
+
+```csharp
+public sealed class Mismatch
+```
+
+Namespace `SharpCell.Testing` · package `SharpCell.Testing`
+
+A failed comparison. The cell belongs to the calculated copy and exposes its formula and precedents.
+
+## Properties
+
+<a id="cell"></a>
+### Cell
+
+```csharp
+public Cell Cell { get; }
+```
+
+The output cell after calculation.
+
+<a id="expected"></a>
+### Expected
+
+```csharp
+public CellValue Expected { get; }
+```
+
+The requested value, including its type.
+
+<a id="tolerance"></a>
+### Tolerance
+
+```csharp
+public double Tolerance { get; }
+```
+
+Maximum absolute difference allowed for a number.
+
+---
+
+<!-- page: api/SharpCell.Testing.ModelCase.md -->
+
+# ModelCase
+
+```csharp
+public sealed class ModelCase
+```
+
+Namespace `SharpCell.Testing` · package `SharpCell.Testing`
+
+A named workbook scenario in the SharpCell CLI JSON format.
+
+## Properties
+
+<a id="name"></a>
+### Name
+
+```csharp
+public string Name { get; }
+```
+
+The unique name in this case list.
+
+## Methods
+
+<a id="read-workbook-string"></a>
+### Read(Workbook, string)
+
+```csharp
+public static IReadOnlyList<ModelCase> Read(Workbook template, string json)
+```
+
+Read a nonempty array of named cases with expect, optional set and numeric tolerance. Each run uses the current contents of the supplied workbook as its baseline.
+
+<a id="run-cancellationtoken"></a>
+### Run(CancellationToken)
+
+```csharp
+public IReadOnlyList<Mismatch> Run(CancellationToken cancellationToken = default)
+```
+
+Calculate an isolated workbook and return its mismatches. An empty list means the case passed.
+
+---
+
+<!-- page: api/SharpCell.Testing.ModelTest.md -->
+
+# ModelTest
+
+```csharp
+public sealed class ModelTest
+```
+
+Namespace `SharpCell.Testing` · package `SharpCell.Testing`
+
+One input/output scenario. Each run uses a fresh clone of the supplied workbook.
+
+## Constructors
+
+<a id="ctor-workbook"></a>
+### ModelTest(Workbook)
+
+```csharp
+public ModelTest(Workbook template)
+```
+
+Use the current contents of this workbook as the baseline at each run.
+
+## Methods
+
+<a id="expect-string-cellvalue-double"></a>
+### Expect(string, CellValue, double)
+
+```csharp
+public ModelTest Expect(string reference, CellValue expected, double tolerance = 0)
+```
+
+Check a typed result, optionally allowing an absolute numeric tolerance.
+
+<a id="resolve-workbook-string"></a>
+### Resolve(Workbook, string)
+
+```csharp
+public static Cell Resolve(Workbook workbook, string reference)
+```
+
+Find one cell using a literal sheet name followed by ! and an A1 address.
+
+<a id="run-cancellationtoken"></a>
+### Run(CancellationToken)
+
+```csharp
+public IReadOnlyList<Mismatch> Run(CancellationToken cancellationToken = default)
+```
+
+Recalculate an isolated copy and return all mismatches. Calculation diagnostics invalidate a run.
+
+<a id="set-string-cellvalue"></a>
+### Set(string, CellValue)
+
+```csharp
+public ModelTest Set(string reference, CellValue value)
+```
+
+Override one input. Strings stay literal. Formula and spill cells cannot be overwritten.
+
+---
+
+<!-- page: api/SharpCell.Testing.WorkbookDiff.md -->
+
+# WorkbookDiff
+
+```csharp
+public static class WorkbookDiff
+```
+
+Namespace `SharpCell.Testing` · package `SharpCell.Testing`
+
+Compares calculated cells by sheet name and position, ignoring formatting.
+
+## Methods
+
+<a id="compare-workbook-workbook-cancellationtoken"></a>
+### Compare(Workbook, Workbook, CancellationToken)
+
+```csharp
+public static IReadOnlyList<CellChange> Compare(Workbook before, Workbook after, CancellationToken cancellationToken = default)
+```
+
+Compare the last calculations without recalculating or modifying either workbook. Sheets are matched ignoring case, in original order followed by new sheets, then row and column. Traversal stops at the next direct edit or unchanged value, except for changed spills.
+
+---
+
+<!-- page: api/SharpCell.Xlsx.XlsxLoadOptions.md -->
+
+# XlsxLoadOptions
+
+```csharp
+public sealed class XlsxLoadOptions
+```
+
+Namespace `SharpCell.Xlsx` · package `SharpCell.Xlsx`
+
+Optional limits for reading an XLSX package. Pass an instance to [XlsxReader](SharpCell.Xlsx.XlsxReader.md) to use smaller budgets than the compatibility overloads. These limits bound specific resources, not total process memory or the time spent evaluating formulas.
+
+## Constructors
+
+<a id="ctor"></a>
+### XlsxLoadOptions()
+
+```csharp
+public XlsxLoadOptions()
+```
+
+Creates options with the standard bounded-load budgets.
+
+## Properties
+
+<a id="maxcells"></a>
+### MaxCells
+
+```csharp
+public int MaxCells { get; init; }
+```
+
+Maximum number of cell records across all worksheets, including blank cells. Default 500,000.
+
+<a id="maxentries"></a>
+### MaxEntries
+
+```csharp
+public int MaxEntries { get; init; }
+```
+
+Maximum number of ZIP directory entries accepted, including unused parts. Default 4,096.
+
+<a id="maxinputbytes"></a>
+### MaxInputBytes
+
+```csharp
+public int MaxInputBytes { get; init; }
+```
+
+Maximum file bytes from the current stream position, including unused parts. Default 32 MiB.
+
+<a id="maxpartbytes"></a>
+### MaxPartBytes
+
+```csharp
+public long MaxPartBytes { get; init; }
+```
+
+Maximum uncompressed bytes read from any one part per opening. Default 64 MiB.
+
+<a id="maxsharedstrings"></a>
+### MaxSharedStrings
+
+```csharp
+public int MaxSharedStrings { get; init; }
+```
+
+Maximum number of records in the shared string table. Default 500,000.
+
+<a id="maxsheets"></a>
+### MaxSheets
+
+```csharp
+public int MaxSheets { get; init; }
+```
+
+Maximum number of sheets, including chart sheets. Default 128.
+
+<a id="maxspillcells"></a>
+### MaxSpillCells
+
+```csharp
+public long MaxSpillCells { get; init; }
+```
+
+Maximum cells covered by all array formulas and spills together, including after recalculation. Default 250,000. Excess arrays produce calculation diagnostics.
+
+<a id="maxtotalbytes"></a>
+### MaxTotalBytes
+
+```csharp
+public long MaxTotalBytes { get; init; }
+```
+
+Maximum uncompressed bytes read across parts, including repeated reads. Default 128 MiB.
+
+---
+
 <!-- page: api/SharpCell.Xlsx.XlsxReader.md -->
 
 # XlsxReader
@@ -8576,6 +9110,21 @@ Reads a workbook from a stream, which is left open.
 - `InvalidDataException`: The file is not a well-formed .xlsx workbook.
 - `NotSupportedException`: The file is .xls, .xlsb or encrypted.
 
+<a id="load-stream-xlsxloadoptions"></a>
+### Load(Stream, XlsxLoadOptions)
+
+```csharp
+public static Workbook Load(Stream stream, XlsxLoadOptions options)
+```
+
+Reads from the current position with explicit resource limits and leaves the stream open. The stream need not support seeking. At most one byte beyond the input limit is read.
+
+**Exceptions**
+
+- `InvalidDataException`: The package is malformed or exceeds a load limit.
+- `ArgumentOutOfRangeException`: An option is outside its supported range.
+- `NotSupportedException`: The file is .xls, .xlsb or encrypted.
+
 <a id="load-string"></a>
 ### Load(string)
 
@@ -8594,6 +9143,21 @@ Reads a workbook from a file.
 **Exceptions**
 
 - `InvalidDataException`: The file is not a well-formed .xlsx workbook.
+- `NotSupportedException`: The file is .xls, .xlsb or encrypted.
+
+<a id="load-string-xlsxloadoptions"></a>
+### Load(string, XlsxLoadOptions)
+
+```csharp
+public static Workbook Load(string path, XlsxLoadOptions options)
+```
+
+Reads a workbook from a file with explicit resource limits.
+
+**Exceptions**
+
+- `InvalidDataException`: The package is malformed or exceeds a load limit.
+- `ArgumentOutOfRangeException`: An option is outside its supported range.
 - `NotSupportedException`: The file is .xls, .xlsb or encrypted.
 
 ---

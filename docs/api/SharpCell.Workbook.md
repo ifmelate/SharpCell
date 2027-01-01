@@ -231,6 +231,19 @@ Moves a sheet to another place in the order, as dragging its tab in Excel does. 
 - `ArgumentException`: The sheet is not in this workbook.
 - `ArgumentOutOfRangeException`: The index is not a place in [Workbook.Sheets](SharpCell.Workbook.md#sheets).
 
+<a id="profile-cancellationtoken"></a>
+### Profile(CancellationToken)
+
+```csharp
+public IReadOnlyList<FormulaTiming> Profile(CancellationToken cancellationToken = default)
+```
+
+Recalculates all formulas on a copy and returns their timings, slowest first. Cached results, diagnostics and pending changes in this workbook stay untouched. Volatile and custom functions run again. External effects of custom functions are not isolated. Timings include runtime overhead such as first-use compilation and can vary between runs.
+
+**Exceptions**
+
+- `OperationCanceledException`: The token was cancelled.
+
 <a id="protect-string-bool-bool"></a>
 ### Protect(string, bool, bool)
 

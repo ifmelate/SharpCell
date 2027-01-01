@@ -211,3 +211,16 @@ public override string ToString()
 ```
 
 The address with the sheet name, such as `Sheet1!B2`.
+
+<a id="trace"></a>
+### Trace()
+
+```csharp
+public IReadOnlyList<ExpressionTraceStep> Trace()
+```
+
+Evaluates this formula once against current cached inputs and lists expressions in completion order, skipping branches that did not run. Returns an empty list for cells without formulas. Volatile and custom functions run again and can give different results. The last step shows the formula result before spill placement or cycle handling. Stored results are unchanged. At most 256 steps are returned, keeping the final result. Each field is limited to 512 characters and an ellipsis marks omissions.
+
+**Exceptions**
+
+- `InvalidOperationException`: The formula or a required input is out of date. Call [Workbook.Recalculate](SharpCell.Workbook.md#recalculate-cancellationtoken) first.

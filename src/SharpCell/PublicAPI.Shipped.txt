@@ -1075,3 +1075,12 @@ static SharpCell.Worksheet.MaxOutlineLevel.get -> int
 ~override SharpCell.SortKey.ToString() -> string
 ~override SharpCell.TextRun.Equals(object obj) -> bool
 ~override SharpCell.TextRun.ToString() -> string
+SharpCell.Cell.Trace() -> System.Collections.Generic.IReadOnlyList<SharpCell.ExpressionTraceStep!>!
+SharpCell.ExpressionTraceStep
+SharpCell.ExpressionTraceStep.Expression.get -> string!
+SharpCell.ExpressionTraceStep.Value.get -> string!
+SharpCell.FormulaTiming
+SharpCell.FormulaTiming.Attempts.get -> int
+SharpCell.FormulaTiming.Cell.get -> SharpCell.Cell!
+SharpCell.FormulaTiming.Elapsed.get -> System.TimeSpan
+SharpCell.Workbook.Profile(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<SharpCell.FormulaTiming!>!

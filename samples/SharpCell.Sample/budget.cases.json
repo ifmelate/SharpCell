@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Higher rent",
+    "set": { "Budget!B2": 1350 },
+    "expect": { "Budget!B6": 1960, "Budget!F2": 1040 }
+  },
+  {
+    "name": "Original budget",
+    "expect": { "Budget!B6": 1810, "Budget!F2": 1190 }
+  }
+]

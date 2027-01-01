@@ -18,6 +18,11 @@ internal sealed class XlsxLimits
 {
     public static XlsxLimits Default { get; } = new();
 
+    public int MaxEntries { get; init; } = int.MaxValue;
+    public int MaxSheets { get; init; } = int.MaxValue;
+    public int MaxCells { get; init; } = int.MaxValue;
+    public int MaxSharedStrings { get; init; } = int.MaxValue;
+
     /// <summary>Uncompressed size of one part. A zip bomb is caught when it unpacks past this.</summary>
     public long MaxPartBytes { get; init; } = 1L << 30;
 
@@ -43,6 +48,14 @@ internal sealed class Package : IDisposable
     private readonly Dictionary<string, ZipArchiveEntry> _entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly XlsxLimits _limits;
     private long _bytesRead;
+    private int _cells;
+
+    public void CountCell()
+    {
+        if (_cells >= _limits.MaxCells)
+            throw new InvalidDataException($"The workbook exceeds {_limits.MaxCells} cell records.");
+        _cells++;
+    }
 
     private Package(ZipArchive zip, XlsxLimits limits)
     {
@@ -70,20 +83,32 @@ internal sealed class Package : IDisposable
         if (read == header.Length && header.SequenceEqual(CompoundFileSignature))
             throw new NotSupportedException("The file is a legacy .xls workbook or an encrypted workbook; only unencrypted .xlsx files can be read.");
 
+        ZipArchive? zip = null;
+        int entries;
         try
         {
-            return new Package(new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true), limits);
+            zip = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
+            entries = zip.Entries.Count;
         }
         catch (InvalidDataException ex)
         {
+            zip?.Dispose();
             throw new InvalidDataException("The file is not an .xlsx workbook (not a zip package).", ex);
         }
         catch (IOException ex)
         {
+            zip?.Dispose();
             // .NET 8 reports a zip directory that runs past the end of the file as an IOException
             // (later versions as InvalidDataException). The original error stays as the inner one.
             throw new InvalidDataException("The file is not an .xlsx workbook (its zip directory is damaged).", ex);
         }
+
+        if (entries > limits.MaxEntries)
+        {
+            zip.Dispose();
+            throw new InvalidDataException($"The package exceeds {limits.MaxEntries} ZIP entries.");
+        }
+        return new Package(zip, limits);
     }
 
     public XlsxLimits Limits => _limits;

@@ -41,10 +41,12 @@ Every public type of the SharpCell packages. Each page lists the type's members 
 | [DynamicFilter](SharpCell.DynamicFilter.md) | The rows a [ColumnFilterType.Dynamic](SharpCell.ColumnFilterType.md#dynamic) filter shows: around the average, or dates around today. |
 | [ErrorKind](SharpCell.ErrorKind.md) | Excel error values. |
 | [ErrorKinds](SharpCell.ErrorKinds.md) | Conversion between [ErrorKind](SharpCell.ErrorKind.md) and its literal text (`#DIV/0!`). |
+| [ExpressionTraceStep](SharpCell.ExpressionTraceStep.md) | One expression and its result during a call to [Cell.Trace](SharpCell.Cell.md#trace). |
 | [FilterCondition](SharpCell.FilterCondition.md) | One condition of a [ColumnFilterType.Custom](SharpCell.ColumnFilterType.md#custom) filter. |
 | [FilterDate](SharpCell.FilterDate.md) | A year, month, day (or hour, minute, second) a [ColumnFilterType.Values](SharpCell.ColumnFilterType.md#values) filter shows, as the date tree of Excel's filter menu checks it: `new FilterDate(DateGrouping.Month, 2024, 3)` is March 2024. |
 | [FilterOperator](SharpCell.FilterOperator.md) | How a [FilterCondition](SharpCell.FilterCondition.md) compares a cell with its value. |
 | [FormulaParseException](SharpCell.FormulaParseException.md) | Thrown when formula text cannot be parsed. |
+| [FormulaTiming](SharpCell.FormulaTiming.md) | Time spent evaluating one formula during [Workbook.Profile](SharpCell.Workbook.md#profile-cancellationtoken). |
 | [FunctionArguments](SharpCell.FunctionArguments.md) | The arguments of one call of a function added through [Workbook.Functions](SharpCell.Workbook.md#functions). |
 | [FunctionCollection](SharpCell.FunctionCollection.md) | The functions a workbook's formulas can call besides Excel's: add one with [FunctionCollection.Add](SharpCell.FunctionCollection.md#add-string-func-functionarguments-cellvalue-functionoptions), and formulas calling it by name (ignoring case) use it from the next calculation on. |
 | [FunctionOptions](SharpCell.FunctionOptions.md) | How a function added through [Workbook.Functions](SharpCell.Workbook.md#functions) takes its arguments. |
@@ -75,10 +77,28 @@ Every public type of the SharpCell packages. Each page lists the type's members 
 | [Workbook](SharpCell.Workbook.md) | A workbook: sheets, defined names and calculation settings. |
 | [Worksheet](SharpCell.Worksheet.md) | A sheet of a [Workbook](SharpCell.Workbook.md). |
 
+## SharpCell.Models
+
+| Type | Summary |
+|---|---|
+| [ModelGenerator](SharpCell.Models.ModelGenerator.md) | Generates a typed C# calculation API from an explicit workbook mapping. |
+
+## SharpCell.Testing
+
+| Type | Summary |
+|---|---|
+| [CellChange](SharpCell.Testing.CellChange.md) | A snapshot of one difference between two calculated workbooks. |
+| [CellChangeKind](SharpCell.Testing.CellChangeKind.md) | What changed at a cell position. |
+| [Mismatch](SharpCell.Testing.Mismatch.md) | A failed comparison. |
+| [ModelCase](SharpCell.Testing.ModelCase.md) | A named workbook scenario in the SharpCell CLI JSON format. |
+| [ModelTest](SharpCell.Testing.ModelTest.md) | One input/output scenario. |
+| [WorkbookDiff](SharpCell.Testing.WorkbookDiff.md) | Compares calculated cells by sheet name and position, ignoring formatting. |
+
 ## SharpCell.Xlsx
 
 | Type | Summary |
 |---|---|
+| [XlsxLoadOptions](SharpCell.Xlsx.XlsxLoadOptions.md) | Optional limits for reading an XLSX package. |
 | [XlsxReader](SharpCell.Xlsx.XlsxReader.md) | Reads .xlsx workbooks: sheets, values, formulas with the results Excel cached, defined names, tables, hidden rows, whether a sheet is filtered, the date system, number formats, cell styles, column widths, row heights, merged cells, frozen panes and gridlines, from .xlsx and macro-enabled .xlsm files. |
 | [XlsxWriteException](SharpCell.Xlsx.XlsxWriteException.md) | A workbook was not saved because SharpCell could not calculate some of its formulas; see [XlsxWriteOptions.KeepUncalculated](SharpCell.Xlsx.XlsxWriteOptions.md#keepuncalculated). |
 | [XlsxWriteOptions](SharpCell.Xlsx.XlsxWriteOptions.md) | Options for [XlsxWriter](SharpCell.Xlsx.XlsxWriter.md). |

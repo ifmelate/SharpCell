@@ -28,6 +28,8 @@ internal sealed class EvaluationContext(Workbook workbook, Worksheet? sheet, Cel
     /// <summary>Set when a volatile function ran, so the cell is recalculated every time.</summary>
     public bool UsedVolatile { get; set; }
 
+    public ExpressionTrace? Trace { get; init; }
+
     // One entry per distinct message: an element-wise call can fail a million times the same way.
     public void Report(DiagnosticKind kind, string message)
     {

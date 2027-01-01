@@ -30,10 +30,14 @@ jobs:
       - name: Version matches the tag
         run: |
           version="${GITHUB_REF_NAME#v}"
-          for id in SharpCell SharpCell.Xlsx; do
-            if [ ! -f "artifacts/packages/$id.$version.nupkg" ]; then
-              echo "::error::Expected $id.$version.nupkg"; ls artifacts/packages; exit 1
-            fi
+          for id in SharpCell SharpCell.Xlsx SharpCell.Testing SharpCell.Models; do
+            for ext in nupkg snupkg; do
+              file="artifacts/packages/$id.$version.$ext"
+              if [ ! -f "$file" ]; then
+                echo "::error::Missing $file"
+                exit 1
+              fi
+            done
           done
       - name: Log in to nuget.org
         id: login
@@ -41,11 +45,20 @@ jobs:
         with:
           user: ifmelate
       - name: Publish to nuget.org
-        run: dotnet nuget push "artifacts/packages/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for id in SharpCell SharpCell.Xlsx SharpCell.Testing SharpCell.Models; do
+            dotnet nuget push "artifacts/packages/$id.$version.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           prerelease=""
           case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" artifacts/packages/* --title "SharpCell $GITHUB_REF_NAME" --generate-notes --verify-tag $prerelease
+          version="${GITHUB_REF_NAME#v}"
+          files=()
+          for id in SharpCell SharpCell.Xlsx SharpCell.Testing SharpCell.Models; do
+            files+=("artifacts/packages/$id.$version.nupkg" "artifacts/packages/$id.$version.snupkg")
+          done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "SharpCell $GITHUB_REF_NAME" --generate-notes --verify-tag $prerelease

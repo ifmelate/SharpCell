@@ -12,6 +12,10 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../samples/SharpCell.ModelGen/Budget.g.cs" Link="Models/Budget.g.cs" />
+    <Compile Include="../../samples/Pricing/Quote.g.cs" Link="Models/Quote.g.cs" />
+    <ProjectReference Include="../../tools/SharpCell.Cli/SharpCell.Cli.csproj" />
+    <ProjectReference Include="../../tools/SharpCell.ModelGen/SharpCell.ModelGen.csproj" />
     <ProjectReference Include="../../src/SharpCell/SharpCell.csproj" />
     <ProjectReference Include="../../src/SharpCell.Xlsx/SharpCell.Xlsx.csproj" />
     <ProjectReference Include="../../tools/SharpCell.Conformance/SharpCell.Conformance.csproj" />

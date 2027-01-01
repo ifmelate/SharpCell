@@ -217,6 +217,8 @@ internal static class SharedStrings
         {
             if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "si")
             {
+                if (strings.Count >= package.Limits.MaxSharedStrings)
+                    throw new System.IO.InvalidDataException($"The workbook exceeds {package.Limits.MaxSharedStrings} shared strings.");
                 strings.Add(XmlText.ReadStringItem(reader, out var itemRuns));
                 if (itemRuns is not null)
                     runs[strings.Count - 1] = itemRuns;

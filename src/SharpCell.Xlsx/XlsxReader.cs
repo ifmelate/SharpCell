@@ -46,6 +46,43 @@ public static class XlsxReader
         return Load(stream, XlsxLimits.Default);
     }
 
+    /// <summary>Reads a workbook from a file with explicit resource limits.</summary>
+    /// <exception cref="InvalidDataException">The package is malformed or exceeds a load limit.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An option is outside its supported range.</exception>
+    /// <exception cref="NotSupportedException">The file is .xls, .xlsb or encrypted.</exception>
+    public static Workbook Load(string path, XlsxLoadOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(options);
+        using var stream = File.OpenRead(path);
+        return Load(stream, options);
+    }
+
+    /// <summary>
+    /// Reads from the current position with explicit resource limits and leaves the stream open.
+    /// The stream need not support seeking. At most one byte beyond the input limit is read.
+    /// </summary>
+    /// <inheritdoc cref="Load(string, XlsxLoadOptions)"/>
+    public static Workbook Load(Stream stream, XlsxLoadOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentNullException.ThrowIfNull(options);
+        var limits = options.Limits();
+        using var copy = new MemoryStream();
+        var remaining = options.MaxInputBytes;
+        var buffer = new byte[Math.Min(remaining, 65536)];
+        while (true)
+        {
+            var count = stream.Read(buffer, 0, remaining < buffer.Length ? remaining + 1 : buffer.Length);
+            if (count == 0)
+                return Load(copy.ToArray(), limits);
+            if (count > remaining)
+                throw new InvalidDataException($"The input exceeds {options.MaxInputBytes} bytes.");
+            copy.Write(buffer, 0, count);
+            remaining -= count;
+        }
+    }
+
     internal static Workbook Load(Stream stream, XlsxLimits limits)
     {
         using var copy = new MemoryStream();
@@ -190,12 +227,16 @@ internal static class WorkbookReader
                     break;
                 case "sheet":
                     if (reader.GetAttribute("name") is { } sheetName && RelationshipId(reader) is { } id)
+                    {
+                        if (sheets.Count >= package.Limits.MaxSheets)
+                            throw new InvalidDataException($"The workbook exceeds {package.Limits.MaxSheets} sheets.");
                         sheets.Add(new SheetEntry(sheetName, id, reader.GetAttribute("state") switch
                         {
                             "hidden" => SheetVisibility.Hidden,
                             "veryHidden" => SheetVisibility.VeryHidden,
                             _ => SheetVisibility.Visible,
                         }));
+                    }
                     break;
                 case "definedName":
                     if (ReadName(reader) is { } name)
