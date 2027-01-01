@@ -60,6 +60,12 @@ size of the workbook. The benchmarks are in [tools/SharpCell.Benchmarks](tools/S
 
 ## Documentation
 
+- [Connect a local MCP client](tools/SharpCell.Mcp/README.md) to a configured workbook for read-only checks, revision comparisons and formula traces.
+- [Review a workbook after agent edits](tools/SharpCell.Cli/README.md#review-after-edits) with trusted financial scenarios and [reproduce the public finance benchmark](tools/ai-benchmark/README.md#public-financial-models).
+- [Benchmark a Codex agent with and without SharpCell](tools/ai-benchmark/README.md) on 24 standard and 16 advanced questions with independent reference answers.
+- [Try the pricing demo](samples/Pricing/README.md) with a hidden rate regression, JSON and JUnit reports, GitHub Actions and agent skills.
+- [Generate a typed C# API](tools/SharpCell.ModelGen/README.md) from an explicit workbook mapping with the local SharpCell.Models preview.
+- [Test a workbook, trace a formula and compare revisions](tools/SharpCell.Cli/README.md) with the preview CLI and .NET test library, available from source.
 - [Documentation site](https://ifmelate.github.io/SharpCell/): getting started, guides, API reference ([source](docs/index.md)).
 - [Sheets, filters and sorting](docs/guides/sheets.md): renaming, removing and moving sheets with formulas following, Excel's filter, sorting a range.
 - [Data in and out](docs/guides/data.md): sheets from collections, `DataTable`s and CSV, and ranges back out as `DataTable`s, objects and CSV.

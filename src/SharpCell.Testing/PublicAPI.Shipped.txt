@@ -1,0 +1,31 @@
+#nullable enable
+SharpCell.Testing.ModelTest
+SharpCell.Testing.ModelTest.ModelTest(SharpCell.Workbook! template) -> void
+SharpCell.Testing.ModelTest.Set(string! reference, SharpCell.CellValue value) -> SharpCell.Testing.ModelTest!
+SharpCell.Testing.ModelTest.Expect(string! reference, SharpCell.CellValue expected, double tolerance = 0) -> SharpCell.Testing.ModelTest!
+SharpCell.Testing.ModelTest.Run(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<SharpCell.Testing.Mismatch!>!
+SharpCell.Testing.Mismatch
+SharpCell.Testing.Mismatch.Cell.get -> SharpCell.Cell!
+SharpCell.Testing.Mismatch.Expected.get -> SharpCell.CellValue
+SharpCell.Testing.Mismatch.Tolerance.get -> double
+static SharpCell.Testing.ModelTest.Resolve(SharpCell.Workbook! workbook, string! reference) -> SharpCell.Cell!
+SharpCell.Testing.CellChangeKind
+SharpCell.Testing.CellChangeKind.Input = 0 -> SharpCell.Testing.CellChangeKind
+SharpCell.Testing.CellChangeKind.Formula = 1 -> SharpCell.Testing.CellChangeKind
+SharpCell.Testing.CellChangeKind.Result = 2 -> SharpCell.Testing.CellChangeKind
+SharpCell.Testing.CellChange
+SharpCell.Testing.CellChange.Sheet.get -> string!
+SharpCell.Testing.CellChange.Address.get -> string!
+SharpCell.Testing.CellChange.Before.get -> SharpCell.CellValue
+SharpCell.Testing.CellChange.After.get -> SharpCell.CellValue
+SharpCell.Testing.CellChange.BeforeFormula.get -> string?
+SharpCell.Testing.CellChange.AfterFormula.get -> string?
+SharpCell.Testing.CellChange.Kind.get -> SharpCell.Testing.CellChangeKind
+SharpCell.Testing.CellChange.ValueChanged.get -> bool
+SharpCell.Testing.CellChange.Sources.get -> System.Collections.Generic.IReadOnlyList<string!>!
+SharpCell.Testing.WorkbookDiff
+static SharpCell.Testing.WorkbookDiff.Compare(SharpCell.Workbook! before, SharpCell.Workbook! after, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<SharpCell.Testing.CellChange!>!
+SharpCell.Testing.ModelCase
+SharpCell.Testing.ModelCase.Name.get -> string!
+SharpCell.Testing.ModelCase.Run(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<SharpCell.Testing.Mismatch!>!
+static SharpCell.Testing.ModelCase.Read(SharpCell.Workbook! template, string! json) -> System.Collections.Generic.IReadOnlyList<SharpCell.Testing.ModelCase!>!

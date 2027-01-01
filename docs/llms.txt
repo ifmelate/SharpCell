@@ -57,10 +57,12 @@ Packages: `SharpCell` (the engine, no dependencies) and `SharpCell.Xlsx` (reads 
 - [DynamicFilter](https://ifmelate.github.io/SharpCell/api/SharpCell.DynamicFilter.md): The rows a ColumnFilterType.Dynamic filter shows: around the average, or dates around today.
 - [ErrorKind](https://ifmelate.github.io/SharpCell/api/SharpCell.ErrorKind.md): Excel error values.
 - [ErrorKinds](https://ifmelate.github.io/SharpCell/api/SharpCell.ErrorKinds.md): Conversion between ErrorKind and its literal text (`#DIV/0!`).
+- [ExpressionTraceStep](https://ifmelate.github.io/SharpCell/api/SharpCell.ExpressionTraceStep.md): One expression and its result during a call to Cell.Trace.
 - [FilterCondition](https://ifmelate.github.io/SharpCell/api/SharpCell.FilterCondition.md): One condition of a ColumnFilterType.Custom filter.
 - [FilterDate](https://ifmelate.github.io/SharpCell/api/SharpCell.FilterDate.md): A year, month, day (or hour, minute, second) a ColumnFilterType.Values filter shows, as the date tree of Excel's filter menu checks it: `new FilterDate(DateGrouping.Month, 2024, 3)` is March 2024.
 - [FilterOperator](https://ifmelate.github.io/SharpCell/api/SharpCell.FilterOperator.md): How a FilterCondition compares a cell with its value.
 - [FormulaParseException](https://ifmelate.github.io/SharpCell/api/SharpCell.FormulaParseException.md): Thrown when formula text cannot be parsed.
+- [FormulaTiming](https://ifmelate.github.io/SharpCell/api/SharpCell.FormulaTiming.md): Time spent evaluating one formula during Workbook.Profile.
 - [FunctionArguments](https://ifmelate.github.io/SharpCell/api/SharpCell.FunctionArguments.md): The arguments of one call of a function added through Workbook.Functions.
 - [FunctionCollection](https://ifmelate.github.io/SharpCell/api/SharpCell.FunctionCollection.md): The functions a workbook's formulas can call besides Excel's: add one with FunctionCollection.Add, and formulas calling it by name (ignoring case) use it from the next calculation on.
 - [FunctionOptions](https://ifmelate.github.io/SharpCell/api/SharpCell.FunctionOptions.md): How a function added through Workbook.Functions takes its arguments.
@@ -90,6 +92,14 @@ Packages: `SharpCell` (the engine, no dependencies) and `SharpCell.Xlsx` (reads 
 - [ValidationType](https://ifmelate.github.io/SharpCell/api/SharpCell.ValidationType.md): What a data validation rule lets a cell hold, as Excel's Data Validation dialog names it under Allow.
 - [Workbook](https://ifmelate.github.io/SharpCell/api/SharpCell.Workbook.md): A workbook: sheets, defined names and calculation settings.
 - [Worksheet](https://ifmelate.github.io/SharpCell/api/SharpCell.Worksheet.md): A sheet of a Workbook.
+- [ModelGenerator](https://ifmelate.github.io/SharpCell/api/SharpCell.Models.ModelGenerator.md): Generates a typed C# calculation API from an explicit workbook mapping.
+- [CellChange](https://ifmelate.github.io/SharpCell/api/SharpCell.Testing.CellChange.md): A snapshot of one difference between two calculated workbooks.
+- [CellChangeKind](https://ifmelate.github.io/SharpCell/api/SharpCell.Testing.CellChangeKind.md): What changed at a cell position.
+- [Mismatch](https://ifmelate.github.io/SharpCell/api/SharpCell.Testing.Mismatch.md): A failed comparison.
+- [ModelCase](https://ifmelate.github.io/SharpCell/api/SharpCell.Testing.ModelCase.md): A named workbook scenario in the SharpCell CLI JSON format.
+- [ModelTest](https://ifmelate.github.io/SharpCell/api/SharpCell.Testing.ModelTest.md): One input/output scenario.
+- [WorkbookDiff](https://ifmelate.github.io/SharpCell/api/SharpCell.Testing.WorkbookDiff.md): Compares calculated cells by sheet name and position, ignoring formatting.
+- [XlsxLoadOptions](https://ifmelate.github.io/SharpCell/api/SharpCell.Xlsx.XlsxLoadOptions.md): Optional limits for reading an XLSX package.
 - [XlsxReader](https://ifmelate.github.io/SharpCell/api/SharpCell.Xlsx.XlsxReader.md): Reads .xlsx workbooks: sheets, values, formulas with the results Excel cached, defined names, tables, hidden rows, whether a sheet is filtered, the date system, number formats, cell styles, column widths, row heights, merged cells, frozen panes and gridlines, from .xlsx and macro-enabled .xlsm files.
 - [XlsxWriteException](https://ifmelate.github.io/SharpCell/api/SharpCell.Xlsx.XlsxWriteException.md): A workbook was not saved because SharpCell could not calculate some of its formulas; see XlsxWriteOptions.KeepUncalculated.
 - [XlsxWriteOptions](https://ifmelate.github.io/SharpCell/api/SharpCell.Xlsx.XlsxWriteOptions.md): Options for XlsxWriter.

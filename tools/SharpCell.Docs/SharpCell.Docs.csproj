@@ -8,7 +8,9 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SharpCell.Tests" />
     <PackageReference Include="Markdig" />
+    <ProjectReference Include="../../src/SharpCell.Models/SharpCell.Models.csproj" />
     <ProjectReference Include="../../src/SharpCell/SharpCell.csproj" />
+    <ProjectReference Include="../../src/SharpCell.Testing/SharpCell.Testing.csproj" />
     <ProjectReference Include="../../src/SharpCell.Xlsx/SharpCell.Xlsx.csproj" />
   </ItemGroup>
 </Project>

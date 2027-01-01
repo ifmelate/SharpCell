@@ -13,3 +13,23 @@ static SharpCell.Xlsx.XlsxWriter.Save(SharpCell.Workbook! workbook, string! path
 static SharpCell.Xlsx.XlsxWriter.Save(SharpCell.Workbook! workbook, string! path, SharpCell.Xlsx.XlsxWriteOptions! options) -> void
 static SharpCell.Xlsx.XlsxWriter.Save(SharpCell.Workbook! workbook, System.IO.Stream! stream) -> void
 static SharpCell.Xlsx.XlsxWriter.Save(SharpCell.Workbook! workbook, System.IO.Stream! stream, SharpCell.Xlsx.XlsxWriteOptions! options) -> void
+SharpCell.Xlsx.XlsxLoadOptions
+SharpCell.Xlsx.XlsxLoadOptions.XlsxLoadOptions() -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxInputBytes.get -> int
+SharpCell.Xlsx.XlsxLoadOptions.MaxInputBytes.init -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxPartBytes.get -> long
+SharpCell.Xlsx.XlsxLoadOptions.MaxPartBytes.init -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxTotalBytes.get -> long
+SharpCell.Xlsx.XlsxLoadOptions.MaxTotalBytes.init -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxEntries.get -> int
+SharpCell.Xlsx.XlsxLoadOptions.MaxEntries.init -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxSheets.get -> int
+SharpCell.Xlsx.XlsxLoadOptions.MaxSheets.init -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxCells.get -> int
+SharpCell.Xlsx.XlsxLoadOptions.MaxCells.init -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxSharedStrings.get -> int
+SharpCell.Xlsx.XlsxLoadOptions.MaxSharedStrings.init -> void
+SharpCell.Xlsx.XlsxLoadOptions.MaxSpillCells.get -> long
+SharpCell.Xlsx.XlsxLoadOptions.MaxSpillCells.init -> void
+static SharpCell.Xlsx.XlsxReader.Load(string! path, SharpCell.Xlsx.XlsxLoadOptions! options) -> SharpCell.Workbook!
+static SharpCell.Xlsx.XlsxReader.Load(System.IO.Stream! stream, SharpCell.Xlsx.XlsxLoadOptions! options) -> SharpCell.Workbook!

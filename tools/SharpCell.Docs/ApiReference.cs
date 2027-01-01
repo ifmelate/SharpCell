@@ -24,7 +24,7 @@ internal static class ApiReference
         ("Operators", m => m is MethodInfo { IsSpecialName: true }),
     ];
 
-    public static IReadOnlyList<Assembly> DocumentedAssemblies() => [typeof(Workbook).Assembly, typeof(XlsxReader).Assembly];
+    public static IReadOnlyList<Assembly> DocumentedAssemblies() => [typeof(Workbook).Assembly, typeof(XlsxReader).Assembly, typeof(Testing.ModelTest).Assembly, typeof(Models.ModelGenerator).Assembly];
 
     /// <summary>
     /// The members a page lists: declared, public, without accessors and compiler plumbing. The

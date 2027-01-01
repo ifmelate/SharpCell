@@ -1,0 +1,12 @@
+{
+  "namespace": "Business.Models",
+  "class": "Budget",
+  "inputs": {
+    "Rent": { "cell": "Budget!B2", "type": "number" }
+  },
+  "outputs": {
+    "Total": { "cell": "Budget!B6", "type": "number" },
+    "Remaining": { "cell": "Budget!F2", "type": "number" },
+    "Category": { "cell": "Budget!A2", "type": "text" }
+  }
+}

@@ -1,7 +1,7 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <!-- NuGet packages: SharpCell and SharpCell.Xlsx. -->
+  <!-- Shared settings for the library packages. -->
   <PropertyGroup>
     <PackageProjectUrl>https://ifmelate.github.io/SharpCell/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ifmelate/SharpCell</RepositoryUrl>

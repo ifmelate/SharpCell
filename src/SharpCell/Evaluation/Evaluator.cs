@@ -18,11 +18,14 @@ internal static class Evaluator
     /// <summary>Evaluates a whole formula and turns the result into what a cell holds.</summary>
     public static CellValue EvaluateFormula(FormulaNode root, EvaluationContext context)
     {
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            return CellValue.Error(ErrorKind.Num);
+
         var node = root;
         while (node is ParenthesesNode p)
             node = p.Inner;
 
-        var result = node is BinaryNode binary ? EvaluateBinary(binary, context, isRoot: true) : Evaluate(node, context);
+        var result = node is BinaryNode binary ? EvaluateBinary(binary, context, isRoot: true) : EvaluateCore(node, context);
         if (context.Legacy)
             result = ImplicitIntersection(result, context);
         var value = ToValue(result, context);
@@ -37,6 +40,13 @@ internal static class Evaluator
     }
 
     public static Operand Evaluate(FormulaNode node, EvaluationContext context)
+    {
+        var result = EvaluateCore(node, context);
+        context.Trace?.Record(node, result);
+        return result;
+    }
+
+    private static Operand EvaluateCore(FormulaNode node, EvaluationContext context)
     {
         // Tree depth is bounded per formula, but names and functions nest formulas inside formulas.
         // Rather than overflow the thread stack, a formula that nests too deep evaluates to #NUM!.
@@ -131,6 +141,9 @@ internal static class Evaluator
             var b = spine[i];
             var right = Evaluate(b.Right, context);
             accumulator = Apply(b.Operator, accumulator, right, context, last: isRoot && i == 0);
+            // The caller records the outer node, but the left spine bypasses Evaluate.
+            if (i > 0)
+                context.Trace?.Record(b, accumulator);
         }
 
         return accumulator;

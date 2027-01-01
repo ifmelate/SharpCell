@@ -145,8 +145,7 @@ internal sealed partial class Calculation
                 LegacyFormula = data.IsLegacy,
                 IsCycleMember = true,
             };
-            EvaluationCount++;
-            var value = EvaluateGuarded(data.Formula!, context);
+            var value = EvaluateCell(member, data.Formula!, context);
             if (context.Pending.Count == 0)
                 return (value, context);
 

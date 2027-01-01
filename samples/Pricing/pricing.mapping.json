@@ -1,0 +1,18 @@
+{
+  "namespace": "Services.Pricing",
+  "class": "Quote",
+  "inputs": {
+    "EngineeringHours": { "cell": "Quote!B5", "type": "number" },
+    "EngineeringRate": { "cell": "Quote!C5", "type": "number" },
+    "IntegrationHours": { "cell": "Quote!B6", "type": "number" },
+    "IntegrationRate": { "cell": "Quote!C6", "type": "number" },
+    "ConsultingHours": { "cell": "Quote!B7", "type": "number" },
+    "ConsultingRate": { "cell": "Quote!C7", "type": "number" },
+    "TaxRate": { "cell": "Quote!C9", "type": "number" }
+  },
+  "outputs": {
+    "Subtotal": { "cell": "Quote!D8", "type": "number" },
+    "Tax": { "cell": "Quote!D9", "type": "number" },
+    "Total": { "cell": "Quote!D10", "type": "number" }
+  }
+}

@@ -36,6 +36,21 @@ Reads a workbook from a stream, which is left open.
 - `InvalidDataException`: The file is not a well-formed .xlsx workbook.
 - `NotSupportedException`: The file is .xls, .xlsb or encrypted.
 
+<a id="load-stream-xlsxloadoptions"></a>
+### Load(Stream, XlsxLoadOptions)
+
+```csharp
+public static Workbook Load(Stream stream, XlsxLoadOptions options)
+```
+
+Reads from the current position with explicit resource limits and leaves the stream open. The stream need not support seeking. At most one byte beyond the input limit is read.
+
+**Exceptions**
+
+- `InvalidDataException`: The package is malformed or exceeds a load limit.
+- `ArgumentOutOfRangeException`: An option is outside its supported range.
+- `NotSupportedException`: The file is .xls, .xlsb or encrypted.
+
 <a id="load-string"></a>
 ### Load(string)
 
@@ -54,4 +69,19 @@ Reads a workbook from a file.
 **Exceptions**
 
 - `InvalidDataException`: The file is not a well-formed .xlsx workbook.
+- `NotSupportedException`: The file is .xls, .xlsb or encrypted.
+
+<a id="load-string-xlsxloadoptions"></a>
+### Load(string, XlsxLoadOptions)
+
+```csharp
+public static Workbook Load(string path, XlsxLoadOptions options)
+```
+
+Reads a workbook from a file with explicit resource limits.
+
+**Exceptions**
+
+- `InvalidDataException`: The package is malformed or exceeds a load limit.
+- `ArgumentOutOfRangeException`: An option is outside its supported range.
 - `NotSupportedException`: The file is .xls, .xlsb or encrypted.

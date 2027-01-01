@@ -1,0 +1,29 @@
+name: Workbook checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./
+        id: models
+        with:
+          directory: samples
+          base: ${{ github.event.pull_request.base.sha || github.event.before || 'all' }}
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.models.outputs.reports != ''
+        with:
+          name: workbook-results
+          path: ${{ steps.models.outputs.reports }}
+          if-no-files-found: ignore
+          retention-days: 7

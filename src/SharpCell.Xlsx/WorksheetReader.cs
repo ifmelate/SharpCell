@@ -231,6 +231,7 @@ internal static class WorksheetReader
                     throw new InvalidDataException($"A cell in '{part}' lies outside the sheet.");
             }
 
+            package.CountCell();
             var cell = ReadCell(reader);
             var origin = new CellAddress(row, column);
             if (sheet.Store.Get(row, column) is not null)

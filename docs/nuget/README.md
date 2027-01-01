@@ -6,6 +6,8 @@ A free (MIT) Excel formula engine for .NET 8 and later: it reads .xlsx files, re
 |---|---|
 | `SharpCell` | The engine: parser, values, recalculation and functions. No dependencies. |
 | `SharpCell.Xlsx` | Reads .xlsx files into a SharpCell workbook. Brings `SharpCell` with it. |
+| `SharpCell.Testing` | Runs isolated scenarios and compares workbook revisions. |
+| `SharpCell.Models` | Generates typed C# accessors from a workbook mapping. |
 
 ## Read and recalculate a workbook
 

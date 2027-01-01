@@ -41,6 +41,7 @@ internal sealed class StylesWriter
     private readonly bool _hasTheme;
     private string? _part;
     private XDocument? _document;
+    private bool _loaded;
     private StyleSheet _read = new();
     private List<XElement> _xfs = [];
     private List<XElement> _masters = [];
@@ -197,8 +198,9 @@ internal sealed class StylesWriter
 
     private void Load()
     {
-        if (_document is not null)
+        if (_loaded)
             return;
+        _named.Clear();
         _document = (_part is null ? null : _edit.ReadXml(_part)) ?? XDocument.Parse(Empty);
         if (_document.Root is null || _document.Root.Name.Namespace != Main)
             throw new System.IO.InvalidDataException("The styles part is not a SpreadsheetML style sheet.");
@@ -219,6 +221,8 @@ internal sealed class StylesWriter
             _read.Xfs.Add(new CellXf(null, CellStyle.Default with { Font = CellFont.Default }));
             _changed = true;
         }
+
+        _loaded = true;
     }
 
     // Replaces in the style what differs from what it was read as.

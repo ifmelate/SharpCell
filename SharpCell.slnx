@@ -1,9 +1,14 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/SharpCell.Models/SharpCell.Models.csproj" />
+    <Project Path="src/SharpCell.Testing/SharpCell.Testing.csproj" />
     <Project Path="src/SharpCell/SharpCell.csproj" />
     <Project Path="src/SharpCell.Xlsx/SharpCell.Xlsx.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/SharpCell.Mcp/SharpCell.Mcp.csproj" />
+    <Project Path="tools/SharpCell.ModelGen/SharpCell.ModelGen.csproj" />
+    <Project Path="tools/SharpCell.Cli/SharpCell.Cli.csproj" />
     <Project Path="tools/SharpCell.Benchmarks/SharpCell.Benchmarks.csproj" />
     <Project Path="tools/SharpCell.Conformance/SharpCell.Conformance.csproj" />
     <Project Path="tools/SharpCell.Docs/SharpCell.Docs.csproj" />
@@ -12,6 +17,7 @@
     <Project Path="samples/SharpCell.Sample/SharpCell.Sample.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/SharpCell.McpSmoke/SharpCell.McpSmoke.csproj" />
     <Project Path="tests/SharpCell.AotSmoke/SharpCell.AotSmoke.csproj" />
     <Project Path="tests/SharpCell.Tests/SharpCell.Tests.csproj" />
   </Folder>

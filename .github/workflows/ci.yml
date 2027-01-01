@@ -19,10 +19,21 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 8.0.x
+      - name: Verify MCP dependency lock
+        run: dotnet restore tools/SharpCell.Mcp --locked-mode -p:NuGetAuditMode=all -p:NuGetAuditLevel=low
       - name: Build
         run: dotnet build -c Release
       - name: Test
         run: dotnet test -c Release --no-build
+      - name: Exercise MCP over stdio
+        run: dotnet tests/SharpCell.McpSmoke/bin/Release/net10.0/SharpCell.McpSmoke.dll tools/SharpCell.Mcp/bin/Release/net10.0/SharpCell.Mcp
+      - name: Verify the benchmark offline
+        timeout-minutes: 2
+        run: |
+          CONFIGURATION=Release python3 tools/workbook-action/test_check.py
+          python3 -m unittest discover -s tools/ai-benchmark
+          python3 tools/ai-benchmark/check_server.py tools/SharpCell.Mcp/bin/Release/net10.0/SharpCell.Mcp
+          python3 tools/ai-benchmark/check_server.py tools/SharpCell.Mcp/bin/Release/net10.0/SharpCell.Mcp --advanced
       - name: Docs are up to date
         run: dotnet run --project tools/SharpCell.Docs -c Release -f net10.0 --no-build -- check
       - name: Compatibility report is up to date
